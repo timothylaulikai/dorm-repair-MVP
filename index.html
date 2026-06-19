@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Repair Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 1. 背景設定 */
+        body {
+            background-image: url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-color: rgba(8, 15, 30, 0.75); 
+            background-blend-mode: overlay;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 2. 導覽列 */
+        .bg-primary {
+            background: rgba(255, 255, 255, 0.03) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .navbar-brand {
+            font-weight: 800; font-size: 1.25rem; letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* 3. 核心卡片 (高奢毛玻璃) */
+        .card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.85) 100%) !important;
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.7) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 20px 40px -4px rgba(0, 0, 0, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.9) !important;
+        }
+        .card-title {
+            color: #0f172a; font-weight: 800; letter-spacing: -1px;
+            background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* 4. 輸入元件 */
+        .form-label { color: #475569; font-weight: 600; font-size: 0.85rem; }
+        .form-control, .form-select {
+            border-radius: 12px; border: 1px solid rgba(203, 213, 225, 0.6);
+            background-color: rgba(255, 255, 255, 0.6); padding: 0.75rem 1rem;
+            color: #0f172a; font-weight: 500; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+            transition: all 0.25s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #4f46e5; background-color: #ffffff;
+            box-shadow: 0 0 0 1px #4f46e5, 0 10px 20px -5px rgba(79, 70, 229, 0.15);
+        }
+
+        /* 5. 按鈕 */
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #3b82f6 100%);
+            border: none; border-radius: 14px; padding: 0.9rem; font-weight: 700; color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(79, 70, 229, 0.4); }
+
+        /* 🌟 6. 融合升級版：進度追蹤卡片 */
+        .tracking-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%);
+            backdrop-filter: blur(24px);
+            /* 融合點：保留毛玻璃，但加入粗側邊條設計 */
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
+            border-right: 1px solid rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+            border-left: 6px solid #f59e0b; /* 預設待處理橘黃色 */
+            border-radius: 16px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+        .tracking-card.resolved {
+            border-left: 6px solid #10b981; /* 完修變為翠綠色 */
+        }
+        .tracking-title { font-size: 0.95rem; font-weight: 800; color: #1e293b; margin-bottom: 0.2rem;}
+        .tracking-desc { font-size: 0.85rem; color: #64748b; margin-bottom: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;}
+        .status-badge { font-size: 0.75rem; padding: 0.4rem 0.8rem; border-radius: 50rem; font-weight: 700; letter-spacing: 0.5px;}
+        .status-pending { background-color: rgba(245, 158, 11, 0.15); color: #d97706; }
+        .status-resolved { background-color: rgba(16, 185, 129, 0.15); color: #059669; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">🛠️ Repair Portal / 宿舍報修</a>
+            <div class="d-flex">
+                <select class="form-select form-select-sm" aria-label="Language Switch" style="background-color: rgba(255,255,255,0.8);">
+                    <option selected>English</option>
+                    <option value="1">繁體中文</option>
+                    <option value="2">Bahasa Indonesia</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                
+                <div class="card shadow-sm border-0 rounded-3 mb-4">
+                    <div class="card-body p-4">
+                        <h4 class="card-title text-center mb-4 fw-bold">Submit a Request</h4>
+                        <form id="repairForm">
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="form-label">Dormitory / 宿舍</label>
+                                    <select id="dormSelect" class="form-select">
+                                        <option value="" disabled selected>Select Dorm...</option>
+                                        <option value="1">Dorm A (敬業樓)</option>
+                                        <option value="2">Dorm B (樂群樓)</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Room / 房號</label>
+                                    <input id="roomInput" type="text" class="form-control" placeholder="e.g. 404">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Category / 問題類別</label>
+                                <select id="categorySelect" class="form-select">
+                                    <option value="" disabled selected>What is broken?</option>
+                                    <option value="1">AC Unit / 冷氣</option>
+                                    <option value="2">Plumbing / 水管與衛浴</option>
+                                    <option value="3">Lighting / 照明設備</option>
+                                </select>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Description / 狀況描述</label>
+                                <textarea id="descInput" class="form-control" rows="3" placeholder="Describe the issue..."></textarea>
+                            </div>
+                            <div class="d-grid">
+                                <button id="submitBtn" type="button" class="btn btn-primary btn-lg fw-bold"><i class="fa-solid fa-paper-plane me-2"></i> Submit Request</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="trackingSection" style="display: none; margin-top: 2rem;">
+                    <h6 class="fw-bold mb-3 text-white" style="text-shadow: 0 2px 6px rgba(0,0,0,0.8);">
+                        <i class="fa-solid fa-satellite-dish me-2 text-warning"></i>Live Tracking / 即時進度追蹤
+                    </h6>
+                    <div id="trackingList"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBr5pYMrdvWFwKiYYMtjnqnO0spP1cRlDM",
+            authDomain: "dormrepairmvp.firebaseapp.com",
+            projectId: "dormrepairmvp",
+            storageBucket: "dormrepairmvp.firebasestorage.app",
+            messagingSenderId: "31286552923",
+            appId: "1:31286552923:web:97b0f1b470f697c850527e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let myRequestIds = JSON.parse(localStorage.getItem('myDormRequests')) || [];
+        const trackingSection = document.getElementById('trackingSection');
+        const trackingList = document.getElementById('trackingList');
+
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            const dorm = document.getElementById('dormSelect').value;
+            const room = document.getElementById('roomInput').value;
+            const category = document.getElementById('categorySelect').value;
+            const desc = document.getElementById('descInput').value;
+
+            if(!dorm || !room || !category || !desc) {
+                alert("請填寫所有欄位！(Please fill in all fields)");
+                return;
+            }
+
+            try {
+                const btn = document.getElementById('submitBtn');
+                btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status"></span> Sending...`;
+                btn.disabled = true;
+
+                const docRef = await addDoc(collection(db, "reports"), {
+                    dormitory: dorm,
+                    roomNumber: room,
+                    issueCategory: category,
+                    description: desc,
+                    status: "Pending", 
+                    createdAt: serverTimestamp() 
+                });
+
+                myRequestIds.push(docRef.id);
+                localStorage.setItem('myDormRequests', JSON.stringify(myRequestIds));
+
+                alert("報修單已成功送出！(Request submitted successfully!)");
+                document.getElementById('repairForm').reset(); 
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane me-2"></i> Submit Request`;
+                btn.disabled = false;
+
+            } catch (e) {
+                console.error("寫入錯誤: ", e);
+                alert("發生錯誤，請稍後再試。");
+                const btn = document.getElementById('submitBtn');
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane me-2"></i> Submit Request`;
+                btn.disabled = false;
+            }
+        });
+
+        function listenToMyRequests() {
+            if (myRequestIds.length === 0) {
+                trackingSection.style.display = 'none';
+                return;
+            }
+            
+            trackingSection.style.display = 'block';
+            const q = query(collection(db, "reports"), orderBy("createdAt", "desc"));
+            
+            onSnapshot(q, (snapshot) => {
+                trackingList.innerHTML = ''; 
+                let hasActiveRequests = false;
+
+                snapshot.forEach((docSnap) => {
+                    if (myRequestIds.includes(docSnap.id)) {
+                        hasActiveRequests = true;
+                        const data = docSnap.data();
+                        
+                        // 狀態判斷
+                        const isResolved = data.status === 'Resolved';
+                        // 🌟 融合點：改變外框顏色與 Badge
+                        const cardClass = isResolved ? 'tracking-card resolved' : 'tracking-card';
+                        const badgeClass = isResolved ? 'status-resolved' : 'status-pending';
+                        const badgeIcon = isResolved ? '<i class="fa-solid fa-check me-1"></i> 已完修' : '<i class="fa-solid fa-hourglass-half me-1"></i> 待處理';
+                        
+                        // 🌟 融合點：類別翻譯邏輯 (讓 1, 2, 3 變成中文)
+                        let displayCategory = "未分類";
+                        if(data.issueCategory === '1' || data.issueCategory === 'AC Unit') displayCategory = '冷氣 (AC)';
+                        if(data.issueCategory === '2' || data.issueCategory === 'Plumbing') displayCategory = '水管與衛浴 (Plumbing)';
+                        if(data.issueCategory === '3' || data.issueCategory === 'Lighting') displayCategory = '照明設備 (Lighting)';
+                        
+                        const card = document.createElement('div');
+                        card.className = cardClass;
+                        card.innerHTML = `
+                            <div style="flex: 1; min-width: 0;">
+                                <div class="tracking-title">${displayCategory} <span class="badge bg-secondary ms-1">${data.roomNumber}</span></div>
+                                <p class="tracking-desc" title="${data.description}">${data.description}</p>
+                            </div>
+                            <div class="ms-3 text-end">
+                                <span class="status-badge ${badgeClass}">${badgeIcon}</span>
+                            </div>
+                        `;
+                        trackingList.appendChild(card);
+                    }
+                });
+
+                if (!hasActiveRequests) {
+                    trackingSection.style.display = 'none';
+                }
+            });
+        }
+
+        listenToMyRequests();
+    </script>
+</body>
+</html>

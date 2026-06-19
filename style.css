@@ -1,0 +1,148 @@
+/* --------------------------------------
+   1. 背景與立體環境設定
+-------------------------------------- */
+body {
+    background-image: url('https://scontent.fkhh1-2.fna.fbcdn.net/v/t39.30808-6/514101513_23952048997815178_9191331582599646443_n.jpg?stp=dst-jpg_tt6&cstp=mx1024x678&ctp=s1024x678&_nc_cat=107&ccb=1-7&_nc_sid=2285d6&_nc_ohc=dCeOvbUMgfEQ7kNvwFUSQ92&_nc_oc=AdqYOohQYNEmQv2EUNS8C44XfjlYY6VeIBqnWQEawMgwmJzR2zCMU-DEnVY7MKV9RbE&_nc_zt=23&_nc_ht=scontent.fkhh1-2.fna&_nc_gid=oeFmJhB1SQgxtGoUVZ0gSg&_nc_ss=7b2a8&oh=00_Af9cSIwPD1amo2t598jCaZ4Ms4dKmOiH7ySw-yREktjIpg&oe=6A35CF81'); 
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    
+    /* 深邃的太空格調夜色遮罩，提升對比與高級感 */
+    background-color: rgba(8, 15, 30, 0.7); 
+    background-blend-mode: overlay;
+    
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --------------------------------------
+   2. 導覽列 (Navbar) - 流體極簡美學
+-------------------------------------- */
+.bg-primary {
+    background: rgba(255, 255, 255, 0.03) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* --------------------------------------
+   3. 核心：重裝立體表單卡片 (3D Titanium Glass)
+-------------------------------------- */
+.card {
+    /* 豐富的微漸層底色，上輕下沉 */
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.85) 100%) !important;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    
+    /* 雙層邊框：外層防溢出，內層高光反光 */
+    border: 1px solid rgba(255, 255, 255, 0.7) !important;
+    border-radius: 24px !important;
+    
+    /* 三層重合立體陰影：環境光 + 物理重力懸浮光 + 頂部倒角內高光 */
+    box-shadow: 
+        0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 20px 40px -4px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.9) !important;
+        
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* 網頁載入後，隱隱約約的呼吸感懸浮 */
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 
+        0 10px 15px -3px rgba(99, 102, 241, 0.05),
+        0 30px 60px -10px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 0 rgba(255, 255, 255, 1) !important;
+}
+
+.card-title {
+    color: #0f172a;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* --------------------------------------
+   4. 輸入元件 - 內嵌雕刻質感
+-------------------------------------- */
+.form-label {
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-control, .form-select {
+    border-radius: 12px;
+    border: 1px solid rgba(203, 213, 225, 0.6);
+    background-color: rgba(255, 255, 255, 0.6);
+    padding: 0.75rem 1rem;
+    color: #0f172a;
+    font-weight: 500;
+    /* 讓內框有淡淡的內凹雕刻感 */
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 當游標聚焦時：外擴奢華極光暈 */
+.form-control:focus, .form-select:focus {
+    border-color: #4f46e5;
+    background-color: #ffffff;
+    color: #0f172a;
+    box-shadow: 
+        0 0 0 1px #4f46e5,
+        0 10px 20px -5px rgba(79, 70, 229, 0.15);
+}
+
+/* --------------------------------------
+   5. 霓虹液態漸層按鈕 (Liquid Neon Button)
+-------------------------------------- */
+.btn-primary {
+    /* 奢華科技感深邃漸層 */
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #3b82f6 100%);
+    background-size: 200% auto; /* 為了後續動畫擴張準備 */
+    border: none;
+    border-radius: 14px;
+    padding: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    
+    /* 3D 實體按鈕陰影 */
+    box-shadow: 
+        0 4px 12px rgba(79, 70, 229, 0.3),
+        0 1px 2px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary:hover {
+    background-position: right center; /* 漸層色彩流動效果 */
+    transform: translateY(-2px);
+    box-shadow: 
+        0 12px 24px rgba(79, 70, 229, 0.4),
+        0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+    box-shadow: 
+        0 4px 8px rgba(79, 70, 229, 0.2);
+}

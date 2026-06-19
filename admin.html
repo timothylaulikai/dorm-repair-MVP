@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - 維修系統 PRO</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- 引入 Chart.js 核心與 DataLabels 外掛 (用來顯示百分比) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    
+    <style>
+        body {
+            background-color: #f1f5f9; /* 更柔和的藍灰色背景 */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar-brand { font-weight: 800; letter-spacing: 1px; }
+        .dashboard-card {
+            border: none;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .dashboard-card:hover { 
+            transform: translateY(-3px); 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        .icon-box {
+            width: 55px; height: 55px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .table th { background-color: #f8fafc; color: #64748b; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;}
+        .table td { vertical-align: middle; color: #334155; }
+        .resolve-btn { transition: all 0.2s; border-radius: 8px;}
+        .resolve-btn:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部導覽列 -->
+    <nav class="navbar navbar-dark bg-dark mb-4 shadow-sm" style="background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%) !important;">
+        <div class="container-fluid px-4 py-1">
+            <a class="navbar-brand" href="#"><i class="fa-solid fa-bolt text-warning me-2"></i> 維修管理指揮中心 (Live Sync)</a>
+            <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fa-solid fa-satellite-dish shadow-pulse me-1"></i> 雲端即時連線中</span>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 pb-5">
+        <!-- 頂部數據統計卡片 (KPI Summary) -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card dashboard-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 fw-bold">總報修案件</h6>
+                            <h2 id="totalCount" class="mb-0 fw-bold text-dark">0</h2>
+                        </div>
+                        <div class="icon-box bg-primary"><i class="fa-solid fa-file-invoice"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 fw-bold">待處理 (Pending)</h6>
+                            <h2 id="pendingCount" class="mb-0 fw-bold text-danger">0</h2>
+                        </div>
+                        <div class="icon-box bg-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 fw-bold">已解決 (Resolved)</h6>
+                            <h2 id="resolvedCount" class="mb-0 fw-bold text-info">0</h2>
+                        </div>
+                        <div class="icon-box bg-info"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card dashboard-card p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 fw-bold">整體完修率</h6>
+                            <h2 id="completionRate" class="mb-0 fw-bold text-success">0%</h2>
+                        </div>
+                        <div class="icon-box bg-success"><i class="fa-solid fa-check-double"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中間圖表區塊 -->
+        <div class="row mb-4">
+            <!-- 圓餅圖：類別分析 -->
+            <div class="col-lg-4 mb-3 mb-lg-0">
+                <div class="card dashboard-card p-4 h-100">
+                    <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>報修類別佔比</h5>
+                    <div style="position: relative; height: 250px; width: 100%; display: flex; justify-content: center;">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 長條圖：宿舍分佈 -->
+            <div class="col-lg-8">
+                <div class="card dashboard-card p-4 h-100">
+                    <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-building me-2 text-primary"></i>各宿舍報修量分佈</h5>
+                    <div style="position: relative; height: 250px; width: 100%;">
+                        <canvas id="dormChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部：互動式數據表格 -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card dashboard-card p-0">
+                    <div class="p-4 border-bottom d-flex justify-content-between align-items-center bg-light" style="border-radius: 16px 16px 0 0;">
+                        <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-list-check me-2 text-primary"></i>即時報修任務列表</h5>
+                    </div>
+                    <div class="table-responsive p-3">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th width="10%">發報時間</th>
+                                    <th width="15%">宿舍地點</th>
+                                    <th width="15%">問題類別</th>
+                                    <th width="30%">狀況描述 (雲端翻譯)</th>
+                                    <th width="15%">狀態</th>
+                                    <th width="15%" class="text-center">管理操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- 資料由 Firebase 注入 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        // 新增了 doc 和 updateDoc 用於更新狀態
+        import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // 填入你的 Firebase 金鑰
+        const firebaseConfig = {
+            apiKey: "AIzaSyBr5pYMrdvWFwKiYYMtjnqnO0spP1cRlDM",
+            authDomain: "dormrepairmvp.firebaseapp.com",
+            projectId: "dormrepairmvp",
+            storageBucket: "dormrepairmvp.firebasestorage.app",
+            messagingSenderId: "31286552923",
+            appId: "1:31286552923:web:97b0f1b470f697c850527e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // --- 註冊 Chart.js 百分比外掛 ---
+        Chart.register(ChartDataLabels);
+
+        // --- 初始化圖表 1: 圓餅圖 (帶百分比) ---
+        const ctxPie = document.getElementById('categoryChart').getContext('2d');
+        let pieChart = new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: ['冷氣', '水管與衛浴', '照明設備'],
+                datasets: [{
+                    data: [0, 0, 0],
+                    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+                    borderWidth: 0,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { padding: 20, font: {family: 'Segoe UI'} } },
+                    // 啟用百分比標籤設定
+                    datalabels: {
+                        color: '#ffffff',
+                        font: { weight: 'bold', size: 14 },
+                        formatter: (value, context) => {
+                            // 計算百分比，如果數值為 0 則不顯示字
+                            let sum = context.chart._metasets[context.datasetIndex].total;
+                            if (sum === 0 || value === 0) return '';
+                            let percentage = Math.round((value / sum) * 100) + '%';
+                            return percentage;
+                        }
+                    }
+                }
+            }
+        });
+
+        // --- 初始化圖表 2: 長條圖 (宿舍分佈) ---
+        const ctxBar = document.getElementById('dormChart').getContext('2d');
+        let barChart = new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['敬業樓 (Dorm A)', '樂群樓 (Dorm B)'],
+                datasets: [{
+                    label: '報修案件數',
+                    data: [0, 0],
+                    backgroundColor: 'rgba(99, 102, 241, 0.85)',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        color: '#fff',
+                        font: { weight: 'bold' },
+                        anchor: 'end',
+                        align: 'bottom'
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+
+        // --- DOM 元素綁定 ---
+        const tbody = document.getElementById('tableBody');
+        const totalCountEl = document.getElementById('totalCount');
+        const pendingCountEl = document.getElementById('pendingCount');
+        const resolvedCountEl = document.getElementById('resolvedCount');
+        const completionRateEl = document.getElementById('completionRate');
+
+        // --- 核心邏輯：監聽資料庫與更新畫面 ---
+        const q = query(collection(db, "reports"), orderBy("createdAt", "desc"));
+
+        onSnapshot(q, (snapshot) => {
+            let total = 0, pending = 0, resolved = 0;
+            let catCounts = { 'AC Unit': 0, 'Plumbing': 0, 'Lighting': 0 };
+            let dormCounts = { 'Dorm A': 0, 'Dorm B': 0 };
+            
+            tbody.innerHTML = ''; 
+
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                const docId = docSnap.id; // 取得資料庫中這筆檔案的唯一 ID
+                
+                // 1. 數據統計
+                total++;
+                if(data.status === 'Pending') pending++;
+                if(data.status === 'Resolved') resolved++;
+
+                let cat = String(data.issueCategory);
+                if(cat === '1' || cat === 'AC Unit') catCounts['AC Unit']++;
+                else if(cat === '2' || cat === 'Plumbing') catCounts['Plumbing']++;
+                else if(cat === '3' || cat === 'Lighting') catCounts['Lighting']++;
+
+                let dat = String(data.dormitory);
+                if(dat === '1' || dat === 'Dorm A 敬業樓') dormCounts['Dorm A']++;
+                else if(dat === '2' || dat === 'Dorm B 樂群樓') dormCounts['Dorm B']++;
+                
+
+                let dorm = String(data.dormitory);
+                if(dorm.includes('Dorm A')) dormCounts['Dorm A']++;
+                else if(dorm.includes('Dorm B')) dormCounts['Dorm B']++;
+
+                // 2. 顯示處理
+                let timeString = "剛剛";
+                if(data.createdAt) {
+                    timeString = data.createdAt.toDate().toLocaleDateString() + " " + data.createdAt.toDate().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                }
+
+                let translatedText = `<span class="text-muted small">處理中...</span>`;
+                if (data.translations && data.translations['zh-TW']) {
+                    translatedText = `<strong class="text-dark" style="font-size:1.05rem;">${data.translations['zh-TW']}</strong>`;
+                } else if (data.description) {
+                    translatedText = `<i>${data.description}</i>`;
+                }
+
+                let displayCategory = cat;
+                if(cat === '1' || cat === 'AC Unit') displayCategory = '冷氣 (AC)';
+                if(cat === '2' || cat === 'Plumbing') displayCategory = '水管與衛浴 (Plumbing)';
+                if(cat === '3' || cat === 'Lighting') displayCategory = '照明設備 (Lighting)';
+
+                let displayDorm = dat;
+                if(dat === '1' || dat === 'Dorm A 敬業樓') displayDorm = '敬業樓';
+                if(dat === '2' || dat === 'Dorm B 樂群樓') displayDorm = '樂群樓';
+
+                // 狀態徽章設計
+                let statusBadge = data.status === 'Resolved' 
+                    ? `<span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2"><i class="fa-solid fa-check me-1"></i> 已完修</span>`
+                    : `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger rounded-pill px-3 py-2"><i class="fa-solid fa-clock me-1"></i> 待處理</span>`;
+
+                // 🌟 操作按鈕設計 (如果待處理就顯示按鈕，如果已解決就顯示不可點擊的勾勾)
+                let actionButton = data.status === 'Resolved'
+                    ? `<button class="btn btn-sm btn-light text-muted disabled fw-bold"><i class="fa-solid fa-check-double me-1"></i> 完成</button>`
+                    : `<button class="btn btn-sm btn-success resolve-btn fw-bold shadow-sm" data-id="${docId}"><i class="fa-solid fa-wrench me-1"></i> 標記完修</button>`;
+
+                // 3. 繪製表格列
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="text-muted small">${timeString}</td>
+                    <td><span class="fw-bold text-primary">${displayDorm || '未知'}</span> <br><small class="text-muted">房號: ${data.roomNumber || ''}</small></td>
+                    <td><span class="badge bg-secondary px-2 py-1">${displayCategory}</span></td>
+                    <td>
+                        <div class="mb-1">${translatedText}</div>
+                        <small class="text-muted" style="font-size:0.75rem;"><i class="fa-solid fa-language me-1"></i>${data.description || ''}</small>
+                    </td>
+                    <td>${statusBadge}</td>
+                    <td class="text-center">${actionButton}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // --- 結算動態數據 ---
+            totalCountEl.innerText = total;
+            pendingCountEl.innerText = pending;
+            resolvedCountEl.innerText = resolved;
+            
+            // 計算完修率 (避免除以 0)
+            let rate = total === 0 ? 0 : Math.round((resolved / total) * 100);
+            completionRateEl.innerText = rate + "%";
+            
+            // 完修率顏色動態變化：大於80%綠色，大於50%黃色，低於50%紅色
+            completionRateEl.className = `mb-0 fw-bold ${rate >= 80 ? 'text-success' : rate >= 50 ? 'text-warning' : 'text-danger'}`;
+
+            // 更新圖表數據與動畫
+            pieChart.data.datasets[0].data = [catCounts['AC Unit'], catCounts['Plumbing'], catCounts['Lighting']];
+            pieChart.update();
+            
+            barChart.data.datasets[0].data = [dormCounts['Dorm A'], dormCounts['Dorm B']];
+            barChart.update();
+        });
+
+        // --- 🌟 關鍵功能：監聽「標記完修」按鈕的點擊事件 ---
+        // 我們把事件綁定在 tbody 上 (這叫做事件委派)，這樣新長出來的資料按鈕才會有反應
+        tbody.addEventListener('click', async (e) => {
+            // 尋找被點擊元素的最外層 button (確保點到 icon 也能觸發)
+            const btn = e.target.closest('.resolve-btn');
+            if (!btn) return; // 如果點到的不是按鈕，就跳出
+
+            const docId = btn.getAttribute('data-id');
+            if(confirm('確定要將此案件標記為「已完修」嗎？')) {
+                try {
+                    // 把按鈕變成載入中
+                    btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 處理中...`;
+                    btn.disabled = true;
+
+                    // 呼叫 Firebase 執行狀態更新！
+                    const docRef = doc(db, "reports", docId);
+                    await updateDoc(docRef, {
+                        status: "Resolved"
+                    });
+                    
+                    // 注意：這裡不需要寫 alert 成功，也不需要手動改畫面！
+                    // 因為 Firebase 的 onSnapshot 監聽到狀態改變，會「瞬間自動」重新計算上面的完修率並重繪表格！
+                } catch (error) {
+                    console.error("更新失敗", error);
+                    alert("更新失敗，請稍後再試。");
+                    btn.innerHTML = `<i class="fa-solid fa-wrench me-1"></i> 標記完修`;
+                    btn.disabled = false;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
